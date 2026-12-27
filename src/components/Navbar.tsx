@@ -1,136 +1,119 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, FileText, Edit3, ArrowUpRight } from 'lucide-react';
+import { Menu, X, SlidersHorizontal } from 'lucide-react';
 
 interface NavbarProps {
-  onOpenCv: () => void;
-  onOpenEditor: () => void;
   name: string;
+  onOpenEditor: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenCv, onOpenEditor, name }) => {
+export const Navbar: React.FC<NavbarProps> = ({ name, onOpenEditor }) => {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 28);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navLinks = [
+  const links = [
     { label: 'About', href: '#about' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Tools', href: '#tools' },
-    { label: 'Education', href: '#education' },
+    { label: 'Experiments', href: '#experiments' },
+    { label: 'Exploring', href: '#exploring' },
     { label: 'Journey', href: '#journey' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Connect', href: '#connect' },
   ];
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 no-print ${
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#090B12]/80 backdrop-blur-md border-b border-white/[0.08] py-3.5 shadow-lg shadow-black/20'
+          ? 'bg-[#0A0D13]/82 backdrop-blur-xl border-b border-white/10 py-3.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.65)]'
           : 'bg-transparent py-5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <div className="flex items-center justify-between gap-8">
           {/* Zone 1: Brand Wordmark */}
           <a
             href="#home"
-            className="flex items-center gap-2 text-lg font-semibold tracking-tight text-[#F4F5FA] hover:text-[#176BFF] transition-colors whitespace-nowrap shrink-0 font-display"
+            className="flex items-center gap-3 group whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B8FFF] rounded-sm"
           >
-            <span>{name}</span>
+            <span className="w-8 h-8 rounded-full border border-[#38BDF8]/40 bg-[#2E6BFF]/10 flex items-center justify-center font-serif-editorial text-sm font-medium tracking-tight text-white group-hover:border-transparent group-hover:bg-tech-accent transition-all">
+              NB
+            </span>
+            <span className="font-serif-editorial text-xl font-medium tracking-tight text-white">
+              {name}
+            </span>
           </a>
 
-          {/* Zone 2: Navigation Links (Single-line, concise) */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#9AA4B5]">
-            {navLinks.map((link) => (
+          {/* Zone 2: 5 concise single-line nav links */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#C8D0DC]/80"
+          >
+            {links.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                className="hover:text-[#F4F5FA] transition-colors whitespace-nowrap shrink-0 relative group py-1"
+                className="relative py-1 hover:text-white transition-colors whitespace-nowrap shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-sm"
               >
                 {link.label}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#176BFF] transition-all duration-200 group-hover:w-full" />
+                <span className="absolute left-0 bottom-0 h-[1.5px] w-0 bg-tech-accent transition-all duration-200 group-hover:w-full" />
               </a>
             ))}
           </nav>
 
-          {/* Zone 3: Primary Action & Controls */}
+          {/* Zone 3: 1 primary action */}
           <div className="flex items-center gap-3 shrink-0">
-            {/* Quick edit button so Nisha can customize anything on her site */}
-            <button
-              onClick={onOpenEditor}
-              title="Edit Profile & Content"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-[#9AA4B5] hover:text-[#F4F5FA] bg-[#101522] border border-white/10 rounded-lg transition-colors whitespace-nowrap"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit Data</span>
-            </button>
-
-            <button
-              onClick={onOpenCv}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-[#176BFF] to-[#873DFF] hover:brightness-110 rounded-lg shadow-sm shadow-[#176BFF]/25 transition-all whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>View CV</span>
-              <ArrowUpRight className="w-3 h-3 opacity-80" />
-            </button>
-
-            {/* Mobile menu button */}
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-[#9AA4B5] hover:text-white rounded-lg bg-[#101522] border border-white/10"
-              aria-label="Toggle navigation menu"
+              onClick={onOpenEditor}
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-medium tracking-wide text-white bg-white/[0.07] hover:bg-tech-accent border border-white/18 hover:border-transparent rounded-full backdrop-blur-md transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0D13] focus-visible:ring-[#38BDF8]"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Edit Portfolio</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/20 bg-white/[0.06] text-white hover:border-[#5B8FFF] transition-colors cursor-pointer"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#090B12]/95 backdrop-blur-xl border-b border-white/10 px-6 py-5 shadow-2xl animate-in slide-in-from-top-2 duration-200">
-          <nav className="flex flex-col gap-3.5">
-            {navLinks.map((link) => (
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="md:hidden bg-[#0A0D13]/96 backdrop-blur-2xl border-b border-white/12 px-6 py-6 shadow-2xl">
+          <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
+            {links.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-base font-medium text-[#9AA4B5] hover:text-white transition-colors py-1 border-b border-white/5"
+                onClick={() => setMobileOpen(false)}
+                className="py-3 text-base font-medium text-[#E2E8F0] border-b border-white/10 flex items-center justify-between"
               >
-                {link.label}
+                <span>{link.label}</span>
+                <span className="text-[#5B8FFF] text-sm" aria-hidden="true">→</span>
               </a>
             ))}
-            <div className="pt-3 flex flex-col gap-2.5">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenEditor();
-                }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono text-[#9AA4B5] bg-[#101522] border border-white/10 rounded-lg"
-              >
-                <Edit3 className="w-4 h-4" />
-                <span>Edit Portfolio Content</span>
-              </button>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenCv();
-                }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-[#176BFF] to-[#873DFF] rounded-lg"
-              >
-                <FileText className="w-4 h-4" />
-                <span>View My Full CV</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenEditor();
+              }}
+              className="mt-4 w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#2E6BFF] rounded-full cursor-pointer"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Edit Portfolio</span>
+            </button>
           </nav>
         </div>
       )}

@@ -3,23 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { initialPortfolioData, PortfolioData } from './data/portfolioData';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
-import { Skills } from './components/Skills';
 import { Projects } from './components/Projects';
-import { Tools } from './components/Tools';
-import { EducationTraining } from './components/EducationTraining';
+import { Exploring } from './components/Exploring';
+import { SkillsTools } from './components/SkillsTools';
 import { Journey } from './components/Journey';
-import { CvSection } from './components/CvSection';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { CvModal } from './components/CvModal';
-import { EditModal } from './components/EditModal';
+import { EditModal, EditorTab } from './components/EditModal';
 
-const STORAGE_KEY = 'nisha_bhatt_portfolio_data_v1';
+const STORAGE_KEY = 'nisha_bhatt_studio_v4';
 
 export default function App() {
   const [portfolioData, setPortfolioData] = useState<PortfolioData>(() => {
@@ -29,24 +27,38 @@ export default function App() {
         return JSON.parse(saved);
       }
     } catch {
-      // Fallback on JSON parse error
+      // Ignore corrupt storage
     }
     return initialPortfolioData;
   });
 
-  const [isCvModalOpen, setIsCvModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editorState, setEditorState] = useState<{
+    open: boolean;
+    tab: EditorTab;
+    focusProjectId?: string;
+  }>({
+    open: false,
+    tab: 'profile',
+  });
 
-  const handleSaveData = (newData: PortfolioData) => {
-    setPortfolioData(newData);
+  const openEditor = (tab: EditorTab = 'profile', focusProjectId?: string) => {
+    setEditorState({ open: true, tab, focusProjectId });
+  };
+
+  const closeEditor = () => {
+    setEditorState((prev) => ({ ...prev, open: false, focusProjectId: undefined }));
+  };
+
+  const handleSave = (updated: PortfolioData) => {
+    setPortfolioData(updated);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch {
-      // Ignore storage errors
+      // Ignore quota errors
     }
   };
 
-  const handleResetData = () => {
+  const handleReset = () => {
     setPortfolioData(initialPortfolioData);
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -55,75 +67,65 @@ export default function App() {
     }
   };
 
+  const activeExperimentCount = portfolioData.projects.filter((p) => !p.isFutureSlot).length;
+  const seeResultText =
+    portfolioData.education
+      .find((e) => e.meta.includes('%'))
+      ?.meta.match(/[\d.]+%/)?.[0] || '95.75%';
+
   return (
-    <div className="min-h-screen bg-[#090B12] text-[#F4F5FA] relative selection:bg-[#176BFF]/30 selection:text-white flex flex-col font-sans">
-      {/* Top Navigation */}
-      <Navbar
-        name={portfolioData.personal.name}
-        onOpenCv={() => setIsCvModalOpen(true)}
-        onOpenEditor={() => setIsEditModalOpen(true)}
-      />
-
-      {/* Main Content Area */}
-      <main className="flex-1">
-        {/* 1. Hero */}
-        <Hero
-          data={portfolioData.personal}
-          onOpenCv={() => setIsCvModalOpen(true)}
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#0A0D13] text-[#F7F8FA] flex flex-col font-sans">
+        <Navbar
+          name={portfolioData.personal.name}
+          onOpenEditor={() => openEditor('profile')}
         />
 
-        {/* 2. About Me */}
-        <About personal={portfolioData.personal} />
+        <main className="flex-1">
+          <Hero
+            personal={portfolioData.personal}
+            experimentCount={activeExperimentCount}
+            seeResult={seeResultText}
+          />
 
-        {/* 3. My Skills */}
-        <Skills skills={portfolioData.skills} />
+          <About personal={portfolioData.personal} />
 
-        {/* 4. My Projects */}
-        <Projects projects={portfolioData.projects} />
+          <Projects
+            projects={portfolioData.projects}
+            onEditProject={(projectId) => openEditor('projects', projectId)}
+          />
 
-        {/* 5. My Tools */}
-        <Tools tools={portfolioData.tools} />
+          <Exploring
+            note={portfolioData.explorationNote}
+            areas={portfolioData.explorationAreas}
+            onManage={() => openEditor('exploring')}
+          />
 
-        {/* 6 & 7. Education & Training */}
-        <EducationTraining
-          education={portfolioData.education}
-          training={portfolioData.training}
+          <SkillsTools groups={portfolioData.skillGroups} />
+
+          <Journey
+            education={portfolioData.education}
+            training={portfolioData.training}
+          />
+
+          <Contact personal={portfolioData.personal} />
+        </main>
+
+        <Footer
+          personal={portfolioData.personal}
+          onOpenEditor={() => openEditor('profile')}
         />
 
-        {/* 8. My Journey */}
-        <Journey timeline={portfolioData.timeline} />
-
-        {/* 9. My CV */}
-        <CvSection
+        <EditModal
           data={portfolioData}
-          onOpenModal={() => setIsCvModalOpen(true)}
+          isOpen={editorState.open}
+          initialTab={editorState.tab}
+          focusProjectId={editorState.focusProjectId}
+          onClose={closeEditor}
+          onSave={handleSave}
+          onReset={handleReset}
         />
-
-        {/* 10. Contact */}
-        <Contact personal={portfolioData.personal} />
-      </main>
-
-      {/* 11. Footer */}
-      <Footer
-        personal={portfolioData.personal}
-        onOpenCv={() => setIsCvModalOpen(true)}
-        onOpenEditor={() => setIsEditModalOpen(true)}
-      />
-
-      {/* Modals */}
-      <CvModal
-        data={portfolioData}
-        isOpen={isCvModalOpen}
-        onClose={() => setIsCvModalOpen(false)}
-      />
-
-      <EditModal
-        data={portfolioData}
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        onSave={handleSaveData}
-        onReset={handleResetData}
-      />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
